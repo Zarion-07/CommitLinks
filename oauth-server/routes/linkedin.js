@@ -4,7 +4,8 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 
 import {
     generateAuthorizationUrl,
-    exchangeCodeForToken
+    exchangeCodeForToken,
+    getLinkedInMember
 } from "../services/linkedinOAuth.js";
 
 const router = express.Router();
@@ -65,14 +66,22 @@ router.get("/callback", async (req, res) => {
 
     try {
 
+        
         const tokenData = await exchangeCodeForToken(code);
-
+        
+        const member = await getLinkedInMember(
+            tokenData.access_token
+        );
+        
         session.token = tokenData.access_token;
-        session.expiresAt =
+        session.memberId = member.id;
+        session.memberName = member.name;
+        
+        session.tokenExpiresAt =
             Date.now() + tokenData.expires_in * 1000;
-
+        
         session.status = "authenticated";
-
+        
         res.send(`
             <h2>CommitLinks connected successfully!</h2>
             <p>You can return to your terminal.</p>

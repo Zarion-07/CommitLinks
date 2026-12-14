@@ -1,3 +1,5 @@
+const LINKEDIN_USERINFO_URL =
+    "https://api.linkedin.com/v2/userinfo";
 
 const AUTH_URL =
     "https://www.linkedin.com/oauth/v2/authorization";
@@ -25,7 +27,7 @@ export function generateAuthorizationUrl(state) {
 
     url.searchParams.set(
         "scope",
-        "w_member_social"
+        "openid profile w_member_social"
     );
 
     return url.toString();
@@ -68,4 +70,29 @@ export async function exchangeCodeForToken(code) {
     }
 
     return data;
+}
+
+export async function getLinkedInMember(accessToken) {
+    const response = await fetch(LINKEDIN_USERINFO_URL, {
+        headers: {
+            Authorization: `Bearer ${accessToken}`
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || "Could not retrieve LinkedIn profile."
+        );
+    }
+
+    if (!data.sub) {
+        throw new Error("LinkedIn member ID was not returned.");
+    }
+
+    return {
+        id: data.sub,
+        name: data.name
+    };
 }
