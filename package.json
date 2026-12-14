@@ -2,6 +2,26 @@
   "dependencies": {
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "pg": "^8.22.0"
+    "open": "^11.0.4",
+    "pg": "^8.22.0",
+    "prompts": "^2.4.2"
+  },
+  "name": "commitlinks",
+  "version": "1.0.0",
+  "description": "Publish LinkedIn posts directly from Git commits",
+  "type": "module",
+  "bin": {
+    "commitlinks": "./bin/cli.js"
+  },
+  "main": "./src/index.js",
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "allowScripts": {
+    "ngrok@5.0.0-beta.2": true
   }
 }
