@@ -1,14 +1,39 @@
-import prompts from "prompts";
 
-export async function getPostBody(commitMessage) {
+import readline from "node:readline";
 
-    const response = await prompts([
-        {
-            type: "text",
-            name: "body",
-            message: `Write your LinkedIn post for: ${commitMessage}`
+export async function getPostBody() {
+    if (!process.stdin.isTTY) {
+        throw new Error("Post publishing requires an interactive terminal.");
+    }
+
+    console.log("\nWrite your LinkedIn post.");
+    console.log("Enter your post below. Type a single '.' on a new line to finish.\n");
+
+    const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout,
+        terminal: true
+    });
+
+    const lines = [];
+
+    try {
+        for await (const line of rl) {
+            if (line === ".") {
+                break;
+            }
+
+            lines.push(line);
         }
-    ]);
+    } finally {
+        rl.close();
+    }
 
-    return response.body?.trim() || null;
+    const body = lines.join("\n").trim();
+
+    if (!body) {
+        return null;
+    }
+
+    return body;
 }
