@@ -7,6 +7,8 @@ export async function login() {
         const sessionId = await loginWithLinkedIn();
         await saveSession(sessionId);
         console.log("Access token received.");
+        console.log("Token response fields:", Object.keys(tokenData));
+        console.log("Token expiry duration:", tokenData.expires_in);
         console.log("Expires at:", new Date(sessionId.expiresAt));
 
 

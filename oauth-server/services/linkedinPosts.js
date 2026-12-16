@@ -1,4 +1,5 @@
-
+import dotenv from "dotenv"
+dotenv.config()
 const POSTS_URL = "https://api.linkedin.com/rest/posts";
 
 const LINKEDIN_VERSION = process.env.LINKEDIN_VERSION;
@@ -19,7 +20,7 @@ export async function createLinkedInPost(
     if (!LINKEDIN_VERSION) {
         throw new Error("LINKEDIN_VERSION is not configured.");
     }
-
+    console.log(LINKEDIN_VERSION)
     const post = {
         author: `urn:li:person:${memberId}`,
         commentary: commentary.trim(),

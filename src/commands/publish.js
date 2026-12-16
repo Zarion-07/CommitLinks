@@ -1,12 +1,11 @@
-
 import { getSession } from "../utils/authConfig.js";
-import { getPostBody } from "../utils/prompt.js";
+import { getPostAndConfirmation, getPostBody } from "../utils/prompt.js";
 
 const BACKEND_URL = "https://halt-undone-helium.ngrok-free.dev";
 
 export async function publish() {
     try {
-        
+        // Retrieve saved authentication session.
         const sessionId = await getSession();
 
         if (!sessionId) {
@@ -15,30 +14,14 @@ export async function publish() {
             );
         }
 
-        const commentary = await getPostBody();
+        // Collect post and confirmation.
+        const result = await getPostAndConfirmation();
 
-        if (!commentary) {
+        if (!result) {
             console.log("Publishing cancelled: empty post.");
             return;
         }
 
-        console.log("\n========== POST PREVIEW ==========\n");
-        console.log(commentary);
-        console.log("\n==================================\n");
-
-        const answer = await new Promise((resolve) => {
-            process.stdout.write("Publish this post? (y/n): ");
-
-            process.stdin.setEncoding("utf8");
-            process.stdin.once("data", (input) => {
-                resolve(input.trim().toLowerCase());
-            });
-        });
-
-        if (answer !== "y" && answer !== "yes") {
-            console.log("Publishing cancelled.");
-            return;
-        }
 
         console.log("\nPublishing to LinkedIn...");
 
@@ -48,7 +31,9 @@ export async function publish() {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${sessionId}`
             },
-            body: JSON.stringify({ commentary })
+            body: JSON.stringify({
+                commentary: result.body
+            })
         });
 
         const data = await response.json();
